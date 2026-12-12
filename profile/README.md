@@ -27,7 +27,6 @@
   <a href="#comece-em-60-segundos">Comece em 60 s</a> ·
   <a href="#por-que-confiar">Por que confiar</a> ·
   <a href="#a-plataforma">A plataforma</a> ·
-  <a href="#engenharia">Engenharia</a> ·
   <a href="https://jurisforce.com.br">jurisforce.com.br</a>
 </p>
 
@@ -161,82 +160,6 @@ equipe, financeiro e pesquisa no mesmo fluxo, com o contexto preservado do come�
 </p>
 
 <p align="center"><a href="https://jurisforce.com.br"><b>Conheça a JurisForce em jurisforce.com.br →</b></a></p>
-
-## Engenharia
-
-O frontend usa React, TypeScript, Vite e Tailwind CSS. A API usa Node.js, Express e MongoDB; os contratos entre frontend
-e API são compartilhados com Zod. Os apps iOS e Android usam Capacitor. Os dados abertos saem de um pipeline diário que
-coleta, normaliza, deduplica e publica só as partições que mudaram.
-
-### Repositórios e como se conectam
-
-Os links de repositórios privados exigem permissão no GitHub.
-
-| Repositório | Como se conecta à JurisForce |
-| --- | --- |
-| [JurisForce](https://github.com/JurisForce/JurisForce) | Monorepo principal: aplicação web, apps iOS e Android, API e contratos compartilhados. |
-| [acervo-juridico-brasileiro](https://github.com/JurisForce/acervo-juridico-brasileiro) e os 5 satélites acima | Dados jurídicos abertos (públicos). Servem de base para a pesquisa da plataforma e ficam disponíveis para a comunidade. |
-| [JurisForce-osint-workers](https://github.com/JurisForce/JurisForce-osint-workers) | Serviço separado de investigação em fontes abertas. Quando configurado, recebe tarefas autorizadas da API principal por HTTP autenticado, sem acesso direto ao banco da aplicação. |
-| [jurissync-app](https://github.com/JurisForce/jurissync-app) | Origem do JurisIntel, serviço de pesquisa e análise em FastAPI. A aplicação conversa com o JurisIntel pela API principal, não por um portal separado no navegador. |
-| [jurisforce-consultas-workers](https://github.com/JurisForce/jurisforce-consultas-workers) | Catálogo e serviço de consultas públicas. Compartilha parte dos catálogos versionados com a aplicação. |
-| [jurisforce-consulta-placa](https://github.com/JurisForce/jurisforce-consulta-placa) | Ferramenta autônoma de consulta por placa. Não é o serviço de consulta veicular oficial chamado pela API principal. |
-| [jurisforcex-extension](https://github.com/JurisForce/jurisforcex-extension) | Extensão complementar do navegador para sincronização de processos e importações. Envia os dados a um backend configurável e inclui um receptor de referência. |
-| [jurisforce-mcp-teste](https://github.com/JurisForce/jurisforce-mcp-teste) | Ambiente separado para validar o conector MCP, fora do fluxo da aplicação principal. |
-| [docs](https://github.com/JurisForce/docs) e [whoami-knowledge](https://github.com/JurisForce/whoami-knowledge) | Documentação de projeto e guias internos de operação, sem dependência em tempo de execução. |
-
-### Fluxo da aplicação
-
-As setas mostram as chamadas em tempo de execução. O MongoDB é o banco da aplicação; JurisIntel, workers OSINT e
-consulta veicular são integrações configuráveis.
-
-```mermaid
-flowchart TD
-    subgraph JF["Monorepo JurisForce"]
-        Web["Aplicação web · React / Vite"]
-        Mobile["Apps iOS e Android · Capacitor"]
-        API["API principal · Node.js / Express"]
-    end
-    Web --> API
-    Mobile --> API
-    API --> DB[("MongoDB")]
-    API -->|Pesquisa e análise| Intel["JurisIntel · FastAPI"]
-    API -->|Tarefas de investigação| OSINT["JurisForce-osint-workers"]
-    API -->|Consultas veiculares oficiais| Veiculos["Serviço de consulta veicular"]
-    Pipeline["Pipeline diário do acervo"] -->|Publica só o que mudou| Acervo["Repositórios de dados abertos"]
-```
-
-<details>
-<summary><b>Rodar a aplicação web localmente (equipe)</b></summary>
-
-Com acesso ao repositório da aplicação, Node.js 20, npm e Docker Compose, clone a aplicação e, na raiz, prepare o ambiente:
-
-```sh
-npm ci
-npm ci --prefix server --include=dev
-ln -sfn ../server/node_modules shared/node_modules
-cp -n server/.env.example server/.env
-```
-
-Em `server/.env`, use um MongoDB local, configure `JWT_ACCESS_SECRET` e `JWT_REFRESH_SECRET` com valores diferentes de
-pelo menos 32 caracteres e mantenha `PORT=3001`. Defina `FRONTEND_URL=http://localhost:8090`, inclua essa origem em
-`CORS_ORIGINS` e deixe `JURISINTEL_INTERNAL_JWT_SECRET` ausente se não for usar essa integração. Não versione o arquivo
-`.env`.
-
-```sh
-docker compose up -d mongo
-npm run dev --prefix server
-```
-
-Em outro terminal, na raiz do repositório:
-
-```sh
-API_PROXY_TARGET=http://localhost:3001 npm run dev
-```
-
-Abra [http://localhost:8090](http://localhost:8090). Esse ambiente básico não habilita integrações que dependem de
-serviços externos.
-
-</details>
 
 ## Licença dos dados e LGPD
 
